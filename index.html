@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Screening Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12202E; --muted:#5B6B7B; --line:#D5DCE4; --bg:#EEF1F5; --panel:#FFFFFF;
+  --teal:#0E7C7B; --teal-soft:#DDF0EF; --amber:#B7791F; --amber-soft:#F8EBD3;
+  --rose:#B4233C; --rose-soft:#F7DDE2; --blue:#2F5D9E;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#E7EDF3; --muted:#9AA9B8; --line:#2B3947; --bg:#0F1821; --panel:#16222E;
+    --teal:#4CC2BF; --teal-soft:#16393A; --amber:#E2A845; --amber-soft:#3A2E16;
+    --rose:#F0707F; --rose-soft:#3F1D25; --blue:#7FA8E6;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+h1,h2,h3{font-family:var(--serif);margin:0;font-weight:600}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+header{padding:28px 32px 8px;max-width:1280px;margin:0 auto}
+header h1{font-size:28px}
+header p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:24px;max-width:1280px;margin:0 auto;padding:20px 32px 48px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:16px}header{padding:20px 16px 0}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px}
+.setup{position:sticky;top:16px;display:flex;flex-direction:column;gap:18px}
+@media(max-width:900px){.setup{position:static}}
+label.field{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+input[type=text],textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+textarea{min-height:170px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.link{border:0;background:none;color:var(--blue);padding:0;text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:13px;background:var(--bg);border:1px solid var(--line)}
+.chip.ok{background:var(--teal-soft);border-color:transparent;color:var(--teal)}
+.chip.miss{background:var(--rose-soft);border-color:transparent;color:var(--rose)}
+.chip.extra{color:var(--muted)}
+.chip button{border:0;background:none;cursor:pointer;padding:0 0 0 2px;color:inherit;line-height:1}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 0}
+.drop{border:1.5px dashed var(--line);border-radius:6px;padding:20px;text-align:center;cursor:pointer;background:var(--bg)}
+.drop.over{border-color:var(--teal);background:var(--teal-soft)}
+.files{list-style:none;margin:10px 0 0;padding:0;max-height:150px;overflow:auto;font-size:13px}
+.files li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+.files button{border:0;background:none;color:var(--rose);cursor:pointer}
+.alert{padding:10px 12px;border-radius:4px;font-size:14px;background:var(--rose-soft);color:var(--rose)}
+.alert.warn{background:var(--amber-soft);color:var(--amber)}
+.empty{padding:48px 24px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);font-size:20px;margin-bottom:6px}
+.toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .grow{flex:1;min-width:180px}
+.summary{display:flex;gap:24px;flex-wrap:wrap;margin:0 0 16px}
+.summary div span{display:block;color:var(--muted);font-size:13px}
+.summary div b{font-family:var(--serif);font-size:22px}
+.cand{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:var(--panel)}
+.cand summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:36px 1fr 190px;gap:14px;align-items:center;padding:14px 16px}
+.cand summary::-webkit-details-marker{display:none}
+.rank{font-family:var(--serif);font-size:22px;color:var(--muted)}
+.who b{font-size:16px}
+.who small{display:block;color:var(--muted)}
+.scorebox{text-align:right}
+.scorebox .num{font-family:var(--serif);font-size:24px;font-weight:600}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.v-Strong .num{color:var(--teal)} .v-Good .num{color:var(--blue)} .v-Partial .num{color:var(--amber)} .v-Weak .num{color:var(--rose)}
+.detail{padding:4px 16px 18px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.detail{grid-template-columns:1fr}.cand summary{grid-template-columns:28px 1fr 100px}}
+.detail h3{font-size:14px;margin:14px 0 8px;font-family:var(--sans)}
+.metric{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}
+.metric .bar{margin:0}
+.facts{font-size:14px;margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.facts dt{color:var(--muted)} .facts dd{margin:0}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Resume Screening Desk</h1>
+  <p>Paste a job description, upload resumes, and see candidates ranked by how well they fit, with the reasons.</p>
+</header>
+
+<main>
+  <section class="panel setup" aria-label="Screening setup">
+    <div>
+      <label class="field" for="title">Job title</label>
+      <input type="text" id="title" placeholder="e.g. NLP / Machine Learning Engineer">
+    </div>
+
+    <div>
+      <label class="field" for="jd">Job description</label>
+      <textarea id="jd" placeholder="Paste the full job description here"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="detect" type="button">Detect required skills</button>
+        <button class="btn link" id="sample" type="button">Use sample job description</button>
+      </div>
+    </div>
+
+    <div id="skillsBlock" hidden>
+      <label class="field">Required skills</label>
+      <div class="chips" id="skillChips"></div>
+      <p class="hint" id="skillHint"></p>
+      <div class="row" style="margin-top:8px">
+        <input type="text" id="addSkill" placeholder="Add a skill" style="flex:1" aria-label="Add a skill">
+        <button class="btn" id="addSkillBtn" type="button">Add skill</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="field" for="fileInput">Resumes</label>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose resume files">
+        <b>Drop resumes here</b> or click to browse
+        <div class="hint">PDF, DOCX or TXT, up to 50 files, 5 MB each</div>
+      </div>
+      <input type="file" id="fileInput" class="sr" multiple accept=".pdf,.docx,.txt">
+      <ul class="files" id="fileList"></ul>
+    </div>
+
+    <div id="formError" class="alert" hidden role="alert"></div>
+    <button class="btn primary" id="run" type="button">Screen resumes</button>
+  </section>
+
+  <section aria-live="polite" id="out">
+    <div class="panel empty" id="empty">
+      <h2>No results yet</h2>
+      <p>Add a job description and at least one resume, then choose Screen resumes.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const API = location.protocol === "file:" ? "http://localhost:8000" : "";
+const $ = id => document.getElementById(id);
+let files = [];
+let skills = [];
+let lastData = null;
+
+const SAMPLE_JD = `Job Title: NLP / Machine Learning Engineer
+
+We are looking for an NLP / Machine Learning Engineer to build an AI-powered resume screening product.
+
+Requirements:
+- 2+ years of experience in machine learning or NLP
+- Strong Python programming skills
+- Hands-on experience with scikit-learn, spaCy or NLTK, and Hugging Face transformers
+- Experience with deep learning frameworks such as TensorFlow or PyTorch
+- Build and deploy REST APIs using FastAPI or Flask
+- Familiarity with Docker and Git
+- Good SQL and statistics knowledge
+- Bachelor's degree or higher in Computer Science or related field`;
+
+function showError(msg){ const e=$("formError"); e.textContent=msg; e.hidden=!msg; }
+function el(tag, props={}, ...kids){
+  const n=document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){ if(k==="class") n.className=v; else if(k==="text") n.textContent=v; else n.setAttribute(k,v); }
+  kids.forEach(k=>n.append(k)); return n;
+}
+
+/* ---------- required skills ---------- */
+function renderSkills(){
+  const box=$("skillChips"); box.replaceChildren();
+  skills.forEach((s,i)=>{
+    const b=el("button",{type:"button","aria-label":"Remove "+s,text:"×"});
+    b.onclick=()=>{skills.splice(i,1);renderSkills();};
+    box.append(el("span",{class:"chip"},s,b));
+  });
+  $("skillsBlock").hidden=false;
+  $("skillHint").textContent = skills.length
+    ? "Candidates are scored on these skills. Remove or add skills to change the ranking."
+    : "No skills found. Add the skills you require, or scoring will use text similarity only.";
+}
+$("detect").onclick=async()=>{
+  const jd=$("jd").value.trim();
+  if(jd.length<20){showError("Paste a job description with at least a few sentences.");return;}
+  showError("");
+  const fd=new FormData(); fd.append("job_description",jd);
+  try{
+    const r=await fetch(API+"/api/analyze-job",{method:"POST",body:fd});
+    if(!r.ok) throw new Error((await r.json()).detail||"Request failed");
+    const d=await r.json(); skills=d.required_skills; renderSkills();
+  }catch(e){showError("Could not detect skills. Is the backend running? "+e.message);}
+};
+function addSkill(){
+  const v=$("addSkill").value.trim().toLowerCase();
+  if(v && !skills.includes(v)){skills.push(v);skills.sort();}
+  $("addSkill").value=""; renderSkills();
+}
+$("addSkillBtn").onclick=addSkill;
+$("addSkill").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addSkill();}});
+$("sample").onclick=()=>{$("jd").value=SAMPLE_JD;$("title").value="NLP / Machine Learning Engineer";$("detect").click();};
+
+/* ---------- files ---------- */
+function renderFiles(){
+  const ul=$("fileList"); ul.replaceChildren();
+  files.forEach((f,i)=>{
+    const rm=el("button",{type:"button","aria-label":"Remove "+f.name,text:"Remove"});
+    rm.onclick=()=>{files.splice(i,1);renderFiles();};
+    ul.append(el("li",{},el("span",{text:f.name}),rm));
+  });
+}
+function addFiles(list){
+  for(const f of list){
+    if(!/\.(pdf|docx|txt)$/i.test(f.name)){showError(f.name+" is not a PDF, DOCX or TXT file.");continue;}
+    if(!files.some(x=>x.name===f.name&&x.size===f.size)) files.push(f);
+  }
+  renderFiles();
+}
+const drop=$("drop");
+drop.onclick=()=>$("fileInput").click();
+drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("fileInput").click();}});
+$("fileInput").onchange=e=>{addFiles(e.target.files);e.target.value="";};
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+
+/* ---------- screening ---------- */
+$("run").onclick=async()=>{
+  const jd=$("jd").value.trim();
+  if(jd.length<20) return showError("Paste a job description with at least a few sentences.");
+  if(!files.length) return showError("Upload at least one resume.");
+  showError("");
+  const btn=$("run"); btn.disabled=true; btn.replaceChildren(el("span",{class:"spinner"}),"Screening…");
+  const fd=new FormData();
+  fd.append("job_description",jd);
+  fd.append("job_title",$("title").value.trim()||"Untitled role");
+  fd.append("required_skills",skills.join(","));
+  files.forEach(f=>fd.append("files",f));
+  try{
+    const r=await fetch(API+"/api/screen",{method:"POST",body:fd});
+    const d=await r.json();
+    if(!r.ok){
+      const detail=d.detail; 
+      throw new Error(typeof detail==="string"?detail:(detail&&detail.message)||"Screening failed");
+    }
+    lastData=d; if(!skills.length){skills=d.required_skills;renderSkills();}
+    renderResults();
+  }catch(e){showError(e.message);}
+  finally{btn.disabled=false;btn.textContent="Screen resumes";}
+};
+
+/* ---------- results ---------- */
+function bar(v){const b=el("div",{class:"bar"});const i=el("i");i.style.width=Math.max(0,Math.min(100,v))+"%";b.append(i);return b;}
+function chips(list,cls,emptyText){
+  const box=el("div",{class:"chips"});
+  if(!list.length) box.append(el("span",{class:"hint",text:emptyText}));
+  list.forEach(s=>box.append(el("span",{class:"chip "+cls,text:s})));
+  return box;
+}
+function metric(label,v){return el("div",{class:"metric"},el("span",{text:label}),bar(v),el("span",{text:Math.round(v)+"%"}));}
+
+function card(c){
+  const d=el("details",{class:"cand"});
+  const sum=el("summary",{},
+    el("span",{class:"rank",text:String(c.rank)}),
+    el("div",{class:"who"},el("b",{text:c.name}),el("small",{text:c.verdict+" · "+c.filename.replace(/·/g,"")})),
+    el("div",{class:"scorebox v-"+c.verdict.split(" ")[0]},el("span",{class:"num",text:c.score.toFixed(1)}),bar(c.score))
+  );
+  sum.querySelector("small").textContent=c.verdict+" — "+c.filename;
+  const left=el("div",{},
+    el("h3",{text:"Score breakdown"}),
+    metric("Text similarity",c.breakdown.text_similarity),
+    metric("Skill match",c.breakdown.skill_match),
+    metric("Experience",c.breakdown.experience),
+    metric("Education",c.breakdown.education),
+    el("h3",{text:"Profile"}));
+  const facts=el("dl",{class:"facts"});
+  [["Email",c.email||"Not found"],["Phone",c.phone||"Not found"],
+   ["Experience",c.experience_years?c.experience_years+" years":"Not found"],
+   ["Education",c.education],
+   ["Likely domain",c.predicted_domain.domain+" ("+c.predicted_domain.confidence+"%)"]]
+   .forEach(([k,v])=>facts.append(el("dt",{text:k}),el("dd",{text:v})));
+  left.append(facts);
+  const right=el("div",{},
+    el("h3",{text:"Matched skills ("+c.matched_skills.length+")"}),chips(c.matched_skills,"ok","None of the required skills found."),
+    el("h3",{text:"Missing skills ("+c.missing_skills.length+")"}),chips(c.missing_skills,"miss","No required skills missing."),
+    el("h3",{text:"Other skills"}),chips(c.extra_skills,"extra","None detected."));
+  d.append(sum,el("div",{class:"detail"},left,right));
+  return d;
+}
+
+function renderResults(){
+  const d=lastData, out=$("out"); out.replaceChildren();
+  const avg=d.results.reduce((a,c)=>a+c.score,0)/d.results.length;
+  const strong=d.results.filter(c=>c.score>=75).length;
+  const head=el("div",{class:"panel",style:"margin-bottom:14px"},
+    el("h2",{text:d.job_title,style:"font-size:20px;margin-bottom:10px"}),
+    el("div",{class:"summary"},
+      el("div",{},el("span",{text:"Resumes screened"}),el("b",{text:String(d.results.length)})),
+      el("div",{},el("span",{text:"Strong matches"}),el("b",{text:String(strong)})),
+      el("div",{},el("span",{text:"Average score"}),el("b",{text:avg.toFixed(1)})),
+      el("div",{},el("span",{text:"Experience asked"}),el("b",{text:d.min_experience?d.min_experience+"+ yrs":"Not stated"}))),
+    el("p",{class:"hint",text:"Score = 35% text similarity (TF-IDF) + 40% skill match + 15% experience + 10% education."}));
+  out.append(head);
+
+  d.failed.forEach(f=>out.append(el("div",{class:"alert warn",style:"margin-bottom:10px",text:f.filename+": "+f.error})));
+
+  const tools=el("div",{class:"toolbar"});
+  const search=el("input",{type:"text",id:"q",placeholder:"Search by name or skill","aria-label":"Search candidates"});
+  const sl=el("input",{type:"range",id:"min",min:"0",max:"100",value:"0","aria-label":"Minimum score"});
+  const slLabel=el("span",{id:"minL",text:"Min score: 0"});
+  const exp=el("button",{class:"btn",type:"button",text:"Export CSV"});
+  tools.append(el("div",{class:"grow"},search),el("div",{},slLabel,el("br"),sl),exp);
+  const list=el("div",{id:"list"});
+  out.append(tools,list);
+
+  function paint(){
+    const q=search.value.trim().toLowerCase(), m=+sl.value;
+    slLabel.textContent="Min score: "+m;
+    list.replaceChildren();
+    const rows=d.results.filter(c=>c.score>=m && (!q||c.name.toLowerCase().includes(q)||c.matched_skills.concat(c.extra_skills).some(s=>s.includes(q))));
+    if(!rows.length) list.append(el("div",{class:"panel empty",text:"No candidates match these filters. Lower the minimum score or clear the search."}));
+    rows.forEach((c,i)=>{const x=card(c); if(i===0&&!q&&m===0)x.open=true; list.append(x);});
+  }
+  search.oninput=paint; sl.oninput=paint; paint();
+  exp.onclick=()=>exportCsv(d);
+}
+
+function exportCsv(d){
+  const esc=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const head=["Rank","Name","Email","Phone","Score","Verdict","Text similarity","Skill match","Experience (yrs)","Education","Matched skills","Missing skills"];
+  const rows=d.results.map(c=>[c.rank,c.name,c.email,c.phone,c.score,c.verdict,c.breakdown.text_similarity,c.breakdown.skill_match,c.experience_years,c.education,c.matched_skills.join("; "),c.missing_skills.join("; ")]);
+  const csv=[head,...rows].map(r=>r.map(esc).join(",")).join("\n");
+  const a=el("a",{href:URL.createObjectURL(new Blob([csv],{type:"text/csv"})),download:"screening-results.csv"});
+  a.click(); URL.revokeObjectURL(a.href);
+}
+</script>
+</body>
+</html>
